@@ -103,6 +103,7 @@ const jump = () => {
     }, 500);
 };
 document.addEventListener('keydown', jump);
+document.addEventListener('click', jump);
 
 
 //inicia a música de fundo ao pressionar qualquer tecla
