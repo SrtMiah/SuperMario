@@ -27,6 +27,8 @@ body {
     width: 100%;
     height: 100%;
     overflow: hidden;
+    --pipe-speed: 1.2s;
+    --clouds-speed: 15s;
 }
 
 .pipe {
@@ -37,7 +39,7 @@ body {
 }
 
 .pipe.running {
-        animation: pipe-animation 0.9s linear infinite;
+        animation: pipe-animation var(--pipe-speed) linear infinite;
 }
 
 .mario {
@@ -64,7 +66,7 @@ body {
 }
 
 .clouds.running {
-    animation: clouds-animation 15s linear infinite;
+    animation: clouds-animation var(--clouds-speed) linear infinite;
 }
 
 .score {

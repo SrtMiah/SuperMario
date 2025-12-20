@@ -8,8 +8,15 @@ if (window.innerWidth <= 600) {
 }
 
 function updateSpeed() {
-    pipe.style.animation = `pipe-animation ${pipeSpeed}s linear infinite`;
-    clouds.style.animation = `clouds-animation ${cloudsSpeed}s linear infinite`;
+    document.documentElement.style.setProperty(
+        '--pipe-speed',
+        `${pipeSpeed}s`
+    );
+    document.documentElement.style.setProperty(
+        '--clouds-speed',
+        `${cloudsSpeed}s`
+    );
+    
 }
 
 //sons do jogo
@@ -122,7 +129,7 @@ const jump = () => {
     }, 500);
 };
 
-///detecção de pulo via teclado e clique
+///detecção de pulo via teclado
 document.addEventListener('keydown', (e) => {
     if (!gameStarted || isGameOver) return;
     if (e.code === 'Space' || e.code === 'ArrowUp') {
@@ -156,16 +163,8 @@ function startLoop() {
         score++;
         scoreElement.textContent = `Pontuação: ${score}`;
 
-        // acelera a cada 200 pontos
-        if (score % 200 === 0 && pipeSpeed > minPipeSpeed) {
-            pipeSpeed -= 0.05;
-            cloudsSpeed -= 0.5;
-            updateSpeed();
-        }
-
-        // calcula largura atual do Mario
-        const marioWidth = mario.offsetWidth;
-        const collisionDistance = marioWidth - 35;
+        ///ajusta distância de colisão para dispositivos móveis
+        const collisionDistance = window.innerWidth <= 600 ? 55 : 75;
 
         // verifica colisão
         if (pipePosition <= collisionDistance && pipePosition > 0 && marioPosition < 100) {
@@ -210,4 +209,14 @@ function startLoop() {
             restartButton.classList.remove('hidden'); // mostra o botão de reiniciar
         }
     }, 45);
+
+    pipe.addEventListener('animationiteration', () => {
+        if (!gameStarted || isGameOver) return;
+
+        if (pipeSpeed > minPipeSpeed) {
+            pipeSpeed -= 0.03;
+            cloudsSpeed -= 0.3;
+            updateSpeed();
+        }
+    });
 }
