@@ -1,3 +1,17 @@
+
+let pipeSpeed = 1.2;      // velocidade inicial do cano
+let cloudsSpeed = 15;    // velocidade das nuvens
+const minPipeSpeed = 0.6; // limite máximo de dificuldade
+
+if (window.innerWidth <= 600) {
+    pipeSpeed = 1.0;
+}
+
+function updateSpeed() {
+    pipe.style.animation = `pipe-animation ${pipeSpeed}s linear infinite`;
+    clouds.style.animation = `clouds-animation ${cloudsSpeed}s linear infinite`;
+}
+
 //sons do jogo
 const jumpSound = new Audio('Jump.mp3');
 const gameOverSound = new Audio('Game Over.mp3');
@@ -44,12 +58,13 @@ function resetGame() {
     score = 0;
     scoreElement.textContent = `Pontuação: ${score}`;
 
-    // reser visual mario
+    // reset visual mario
     mario.src = 'mario.gif';
-    mario.style.width = '180px';
     mario.style.marginLeft = '0px';
     mario.style.bottom = '0px';
     mario.style.animation = '';
+    mario.classList.remove('mario-dead');
+
 
     // reset visual pipe
     pipe.style.animation = '';
@@ -58,6 +73,7 @@ function resetGame() {
     pipe.classList.remove('running');
     void pipe.offsetWidth;
     pipe.classList.add('running');
+    pipeSpeed = window.innerWidth <= 600 ? 1.0 : 1.2; // reset pipe speed based on screen size
 
     // reset visual clouds
     clouds.style.animation = '';
@@ -65,9 +81,12 @@ function resetGame() {
     clouds.classList.remove('running');
     void clouds.offsetWidth;
     clouds.classList.add('running');
+    cloudsSpeed = 15; // reset clouds speed
 
     backgroundMusic.currentTime = 0;
     backgroundMusic.play();
+
+    updateSpeed();
 }
 
 //inicia o jogo ao clicar no botão iniciar
@@ -102,9 +121,24 @@ const jump = () => {
         mario.classList.remove('jump') 
     }, 500);
 };
-document.addEventListener('keydown', jump);
-document.addEventListener('click', jump);
 
+///detecção de pulo via teclado e clique
+document.addEventListener('keydown', (e) => {
+    if (!gameStarted || isGameOver) return;
+    if (e.code === 'Space' || e.code === 'ArrowUp') {
+        jump();
+    }
+});
+
+///detecção de pulo via clique
+document.addEventListener('click', (e) => {
+    if (
+        e.target.id === 'start-button' ||
+        e.target.id === 'restart-button'
+    ) return;
+
+    jump();
+});
 
 //inicia a música de fundo ao pressionar qualquer tecla
 document.addEventListener('keydown', () => {
@@ -122,8 +156,19 @@ function startLoop() {
         score++;
         scoreElement.textContent = `Pontuação: ${score}`;
 
-        //verifica colisão
-        if (pipePosition <= 145 && pipePosition > 0 && marioPosition < 100) {
+        // acelera a cada 200 pontos
+        if (score % 200 === 0 && pipeSpeed > minPipeSpeed) {
+            pipeSpeed -= 0.05;
+            cloudsSpeed -= 0.5;
+            updateSpeed();
+        }
+
+        // calcula largura atual do Mario
+        const marioWidth = mario.offsetWidth;
+        const collisionDistance = marioWidth - 35;
+
+        // verifica colisão
+        if (pipePosition <= collisionDistance && pipePosition > 0 && marioPosition < 100) {
             isGameOver = true;
 
             //atualiza recorde
@@ -154,11 +199,15 @@ function startLoop() {
             clouds.style.right = `${cloudsPosition}px`;
 
             mario.src = 'game-over.png';
-            mario.style.width = '90px';
-            mario.style.marginLeft = '50px';
+
+            const isMobile = window.innerWidth <= 600;
+
+
+            mario.classList.add('mario-dead');
+
 
             clearInterval(loop);
             restartButton.classList.remove('hidden'); // mostra o botão de reiniciar
         }
-    }, 100);
+    }, 45);
 }

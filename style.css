@@ -4,14 +4,29 @@
     box-sizing: border-box;
 }
 
-.game-board {
+html, body {
     width: 100%;
-    height: 500px;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* Evita barras de rolagem */
+}
+
+body {
+    width: 100%;
+    height: 100%;
     border-bottom: 15px solid rgb(10, 167, 10);
     margin: 0 auto;
     position: relative;
     overflow: hidden;
     background: linear-gradient(#87CEEB, #E0F6FF);
+}
+
+.game-board {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
 }
 
 .pipe {
@@ -22,13 +37,19 @@
 }
 
 .pipe.running {
-        animation: pipe-animation 1s linear infinite;
+        animation: pipe-animation 0.9s linear infinite;
 }
 
 .mario {
     width: 180px;
     position: absolute;
     bottom: 0;
+}
+
+.mario-dead {
+    transform: scale(0.5);
+    transform-origin: bottom left;
+    margin-left: 40%;
 }
 
 .jump {
@@ -135,6 +156,52 @@
     cursor: pointer;
     z-index: 1000;
 }
+
 #restart-button.hidden {
     display: none;
+}
+
+/* Ajustes para telas menores (celulares) */
+@media (max-width: 600px) {
+    .mario {
+        width: 100px;   /* reduz tamanho do Mario */
+    }
+
+    .mario-dead {
+        transform: scale(0.6);
+        margin-left: 20px;
+    }
+
+    .pipe {
+        width: 50px;    /* reduz tamanho do cano */
+    }
+
+    .pipe.running {
+        animation: pipe-animation 1.1s linear infinite; /* aumenta velocidade do cano */
+    }
+
+    .clouds {
+        width: 250px;   /* reduz tamanho das nuvens */
+    }
+
+    .score {
+        font-size: 18px; /* texto menor */
+    }
+
+    .high-score {
+        font-size: 16px; /* texto menor */
+    }
+
+    #start-button, #restart-button {
+        padding: 12px 24px;
+        font-size: 20px; /* botões menores */
+    }
+
+    @keyframes jump {
+        0% { bottom: 0; }
+        40% { bottom: 130px; }
+        60% { bottom: 130px; }
+        100% { bottom: 0; }
+    }
+
 }
